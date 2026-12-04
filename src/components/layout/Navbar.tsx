@@ -1,12 +1,19 @@
 import { useState } from "react";
+import type { FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
   const location = useLocation();
   const goTo = (path: string) => {
     setMenuOpen(false);
     if (location.pathname !== path) navigate(path);
+  };
+  const submitSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const query = searchQuery.trim();
+    navigate(query ? `/search?q=${encodeURIComponent(query)}` : "/search");
   };
   return (
     <>
@@ -17,9 +24,35 @@ const Navbar = () => {
       </div>
       <nav className="navbar">
         <button
+          className="icon-button navbar-profile"
+          onClick={() => goTo("/profile")}
+          aria-label="Profile"
+        >
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+          </svg>
+        </button>
+        <form className="navbar-search" role="search" onSubmit={submitSearch}>
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            placeholder="Search"
+            aria-label="Search"
+          />
+          <button type="submit" aria-label="Submit search">
+            <svg viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-4-4" />
+            </svg>
+          </button>
+        </form>
+        <button
           className="menu-button"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Menu"
+          aria-expanded={menuOpen}
         >
           ☰
         </button>
@@ -72,13 +105,31 @@ const Navbar = () => {
           </button>
         </div>
         {menuOpen && (
-          <div className="mobile-menu">
-            <button onClick={() => goTo("/")}>Home</button>
-            <button onClick={() => goTo("/pre-order")}>Pre-Order</button>
-            <button onClick={() => goTo("/shop")}>Shop</button>
-            <button onClick={() => goTo("/categories")}>Categories</button>
-            <button onClick={() => goTo("/new-arrivals")}>New Arrivals</button>
-          </div>
+          <>
+            <button
+              className="mobile-menu-overlay"
+              onClick={() => setMenuOpen(false)}
+              aria-label="Close menu"
+            />
+            <div className="mobile-menu" role="dialog" aria-modal="true">
+              <div className="mobile-menu-header">
+                <span>Menu</span>
+                <button
+                  className="mobile-menu-close"
+                  onClick={() => setMenuOpen(false)}
+                  aria-label="Close menu"
+                >
+                  ×
+                </button>
+              </div>
+              <button onClick={() => goTo("/")}>Home</button>
+              <button onClick={() => goTo("/pre-order")}>Pre-Order</button>
+              <button onClick={() => goTo("/shop")}>Shop</button>
+              <button onClick={() => goTo("/categories")}>Categories</button>
+              <button onClick={() => goTo("/new-arrivals")}>New Arrivals</button>
+              <button onClick={() => setMenuOpen(false)}>Notifications</button>
+            </div>
+          </>
         )}
       </nav>
     </>
